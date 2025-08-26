@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Completo de Pruebas de Rendimiento JMeter</title>
+    <style>
+        @media print {
+            @page {
+                margin: 15mm;
+                size: A4;
+            }
+            body { font-size: 11pt; }
+            .page-break { page-break-before: always; }
+            .no-print { display: none; }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.4;
+            color: #333;
+            max-width: 210mm;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #2563eb;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #1e40af;
+            font-size: 24pt;
+            margin: 0;
+        }
+        
+        .header .subtitle {
+            color: #6b7280;
+            font-size: 14pt;
+            margin: 10px 0;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h2 {
+            color: #1e40af;
+            font-size: 16pt;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .section h3 {
+            color: #374151;
+            font-size: 12pt;
+            margin-bottom: 10px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+            font-size: 9pt;
+        }
+        
+        th, td {
+            border: 1px solid #d1d5db;
+            padding: 6px;
+            text-align: center;
+        }
+        
+        th {
+            background-color: #f3f4f6;
+            font-weight: bold;
+            color: #374151;
+        }
+        
+        .scenario-header {
+            background-color: #dbeafe !important;
+            color: #1e40af !important;
+            font-weight: bold;
+        }
+        
+        .highlight-good {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+        
+        .highlight-warning {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        
+        .highlight-error {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-box {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f9fafb;
+        }
+        
+        .metric-box h4 {
+            margin: 0 0 10px 0;
+            color: #1f2937;
+            font-size: 11pt;
+        }
+        
+        .recommendations {
+            background-color: #eff6ff;
+            border-left: 4px solid #2563eb;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .recommendations h4 {
+            color: #1e40af;
+            margin: 0 0 10px 0;
+        }
+        
+        .key-findings {
+            background-color: #f0fdf4;
+            border-left: 4px solid #16a34a;
+            padding: 15px;
+            margin: 20px 0;
+        }
+        
+        .key-findings h4 {
+            color: #15803d;
+            margin: 0 0 10px 0;
+        }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .summary-card {
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .summary-card.get { border-color: #16a34a; background-color: #f0fdf4; }
+        .summary-card.post { border-color: #2563eb; background-color: #eff6ff; }
+        .summary-card.combined { border-color: #7c3aed; background-color: #f3e8ff; }
+        
+        .summary-card h5 {
+            margin: 0 0 10px 0;
+            font-size: 11pt;
+        }
+        
+        .summary-card .big-number {
+            font-size: 18pt;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .no-print {
+            background-color: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #92400e;
+        }
+        
+        .chart-container {
+            margin: 20px 0;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            background: #f9fafb;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>📊 Reporte Completo de Pruebas de Rendimiento</h1>
+        <div class="subtitle">Análisis Comparativo JMeter - JSONPlaceholder API</div>
+        <div style="font-size: 10pt; color: #6b7280; margin-top: 10px;">
+            Fecha: <span id="current-date"></span> | 
+            Herramienta: Apache JMeter | 
+            Objetivo: JSONPlaceholder (jsonplaceholder.typicode.com)
+        </div>
+    </div>
+
+    <div class="no-print">
+        <strong>💡 Para imprimir:</strong> Ctrl+P → Seleccionar "Guardar como PDF" → Orientación: Horizontal → Márgenes: Mínimos
+    </div>
+
+    <div class="section">
+        <h2>📋 Resumen Ejecutivo</h2>
+        
+        <div class="summary-cards">
+            <div class="summary-card get">
+                <h5>🟢 GET Masivo</h5>
+                <div class="big-number">404 req/s</div>
+                <div>Máximo Throughput</div>
+                <div style="font-size: 9pt; color: #16a34a; margin-top: 5px;">✅ Escalamiento lineal</div>
+            </div>
+            
+            <div class="summary-card post">
+                <h5>🔵 POST Masivo</h5>
+                <div class="big-number">~195ms</div>
+                <div>Latencia Estable</div>
+                <div style="font-size: 9pt; color: #2563eb; margin-top: 5px;">✅ Consistencia perfecta</div>
+            </div>
+            
+            <div class="summary-card combined">
+                <h5>🟣 Combinado</h5>
+                <div class="big-number">310 req/s</div>
+                <div>Mejor Balance</div>
+                <div style="font-size: 9pt; color: #7c3aed; margin-top: 5px;">🏆 Ideal casos mixtos</div>
+            </div>
+        </div>
+
+        <div class="key-findings">
+            <h4>🎯 Hallazgos Principales</h4>
+            <ul>
+                <li><strong>GET masivo excelente:</strong> Escalamiento casi lineal perfecto (42→225→404 req/s)</li>
+                <li><strong>POST masivo consistente:</strong> Mantiene latencia estable (~195ms) independiente de la carga</li>
+                <li><strong>Combinado balanceado:</strong> Buen throughput (310 req/s) y 0% errores en todos los niveles</li>
+                <li><strong>JSONPlaceholder robusto:</strong> Maneja excelentemente hasta 100 usuarios concurrentes</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📊 Datos Completos de Pruebas</h2>
+
+        <h3>Escenario 1: GET Masivo (DATOS VERIFICADOS)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuarios</th>
+                    <th>Endpoint</th>
+                    <th>Avg (ms)</th>
+                    <th>P90 (ms)</th>
+                    <th>P95 (ms)</th>
+                    <th>P99 (ms)</th>
+                    <th>Throughput (req/s)</th>
+                    <th>Error %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>10</td>
+                    <td>Users</td>
+                    <td class="highlight-good">75</td>
+                    <td class="highlight-good">133</td>
+                    <td class="highlight-good">138</td>
+                    <td class="highlight-good">148</td>
+                    <td class="highlight-good">21.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>10</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">76</td>
+                    <td class="highlight-good">138</td>
+                    <td class="highlight-good">144</td>
+                    <td class="highlight-good">149</td>
+                    <td class="highlight-good">21.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>50</td>
+                    <td>Users</td>
+                    <td class="highlight-good">59</td>
+                    <td class="highlight-good">127</td>
+                    <td class="highlight-good">134</td>
+                    <td class="highlight-warning">256</td>
+                    <td class="highlight-good">112.5</td>
+                    <td class="highlight-good">0.01%</td>
+                </tr>
+                <tr>
+                    <td>50</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">61</td>
+                    <td class="highlight-good">129</td>
+                    <td class="highlight-good">141</td>
+                    <td class="highlight-warning">273</td>
+                    <td class="highlight-good">112.9</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>100</td>
+                    <td>Users</td>
+                    <td class="highlight-good">78</td>
+                    <td class="highlight-good">230</td>
+                    <td class="highlight-good">245</td>
+                    <td class="highlight-good">265</td>
+                    <td class="highlight-good">202.5</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>100</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">81</td>
+                    <td class="highlight-good">236</td>
+                    <td class="highlight-good">259</td>
+                    <td class="highlight-good">289</td>
+                    <td class="highlight-good">202.4</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Escenario 2: POST Masivo</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuarios</th>
+                    <th>Endpoint</th>
+                    <th>Avg (ms)</th>
+                    <th>P90 (ms)</th>
+                    <th>P95 (ms)</th>
+                    <th>P99 (ms)</th>
+                    <th>Throughput (req/s)</th>
+                    <th>Error %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>10</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">189</td>
+                    <td>203</td>
+                    <td>308</td>
+                    <td>315</td>
+                    <td>26.1</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>50</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">195</td>
+                    <td>270</td>
+                    <td>319</td>
+                    <td>329</td>
+                    <td class="highlight-good">124.7</td>
+                    <td class="highlight-warning">0.04%</td>
+                </tr>
+                <tr>
+                    <td>100</td>
+                    <td>Posts</td>
+                    <td class="highlight-good">195</td>
+                    <td>234</td>
+                    <td>328</td>
+                    <td>340</td>
+                    <td class="highlight-good">249.6</td>
+                    <td class="highlight-warning">0.05%</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Escenario 3: GET+POST Combinado</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuarios</th>
+                    <th>Endpoint</th>
+                    <th>Avg (ms)</th>
+                    <th>P90 (ms)</th>
+                    <th>P95 (ms)</th>
+                    <th>P99 (ms)</th>
+                    <th>Throughput (req/s)</th>
+                    <th>Error %</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td rowspan="3">10</td>
+                    <td>Users</td>
+                    <td>110</td>
+                    <td>255</td>
+                    <td>263</td>
+                    <td>271</td>
+                    <td>10.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>Posts</td>
+                    <td>111</td>
+                    <td>262</td>
+                    <td>296</td>
+                    <td>311</td>
+                    <td>10.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td>232</td>
+                    <td>330</td>
+                    <td>340</td>
+                    <td>354</td>
+                    <td>10.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">50</td>
+                    <td>Users</td>
+                    <td class="highlight-good">96</td>
+                    <td>248</td>
+                    <td>255</td>
+                    <td>263</td>
+                    <td>51.5</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>Posts</td>
+                    <td class="highlight-good">97</td>
+                    <td>266</td>
+                    <td>277</td>
+                    <td>294</td>
+                    <td>52.0</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td class="highlight-good">222</td>
+                    <td>333</td>
+                    <td>341</td>
+                    <td>353</td>
+                    <td>51.9</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td rowspan="3">100</td>
+                    <td>Users</td>
+                    <td class="highlight-good">95</td>
+                    <td>243</td>
+                    <td>251</td>
+                    <td>272</td>
+                    <td>103.9</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>Posts</td>
+                    <td class="highlight-good">99</td>
+                    <td>261</td>
+                    <td>280</td>
+                    <td>304</td>
+                    <td>103.9</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+                <tr>
+                    <td>POST</td>
+                    <td class="highlight-good">213</td>
+                    <td>324</td>
+                    <td>332</td>
+                    <td>347</td>
+                    <td>103.3</td>
+                    <td class="highlight-good">0.00%</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="page-break"></div>
+
+    <div class="section">
+        <h2>📈 Análisis de Gráficas</h2>
+
+        <div class="chart-container">
+            <h3 style="text-align: center; padding: 15px; margin: 0; background: #f0fdf4; color: #15803d;">Gráfica 1: Tiempo de Respuesta vs Usuarios Concurrentes</h3>
+            <div style="position: relative; width: 100%; height: 250px; padding: 20px;">
+                <!-- Eje Y -->
+                <div style="position: absolute; left: 5px; top: 10px; bottom: 40px; width: 40px; border-right: 2px solid #374151;">
+                    <div style="position: absolute; top: 0; right: 5px; font-size: 8pt;">250</div>
+                    <div style="position: absolute; top: 25%; right: 5px; font-size: 8pt;">200</div>
+                    <div style="position: absolute; top: 50%; right: 5px; font-size: 8pt;">150</div>
+                    <div style="position: absolute; top: 75%; right: 5px; font-size: 8pt;">100</div>
+                    <div style="position: absolute; bottom: 0; right: 5px; font-size: 8pt;">0</div>
+                </div>
+                
+                <!-- Área del gráfico -->
+                <div style="position: absolute; left: 50px; top: 10px; right: 80px; bottom: 40px; border: 1px solid #ccc;">
+                    <svg style="width: 100%; height: 100%;" viewBox="0 0 100 200">
+                        <!-- GET Masivo (verde) - 75.5ms, 60ms, 79.5ms -->
+                        <polyline points="10,170 50,176 90,168" stroke="#16a34a" stroke-width="3" fill="none"/>
+                        <circle cx="10" cy="170" r="3" fill="#16a34a"/>
+                        <circle cx="50" cy="176" r="3" fill="#16a34a"/>
+                        <circle cx="90" cy="168" r="3" fill="#16a34a"/>
+                        
+                        <!-- POST Masivo (azul) - 189ms, 195ms, 195ms -->
+                        <polyline points="10,124 50,122 90,122" stroke="#2563eb" stroke-width="3" fill="none"/>
+                        <circle cx="10" cy="124" r="3" fill="#2563eb"/>
+                        <circle cx="50" cy="122" r="3" fill="#2563eb"/>
+                        <circle cx="90" cy="122" r="3" fill="#2563eb"/>
+                        
+                        <!-- Combinado (rojo) - 151ms, 138ms, 135ms -->
+                        <polyline points="10,140 50,145 90,146" stroke="#dc2626" stroke-width="3" fill="none"/>
+                        <circle cx="10" cy="140" r="3" fill="#dc2626"/>
+                        <circle cx="50" cy="145" r="3" fill="#dc2626"/>
+                        <circle cx="90" cy="146" r="3" fill="#dc2626"/>
+                    </svg>
+                </div>
+                
+                <!-- Eje X -->
+                <div style="position: absolute; left: 50px; right: 80px; bottom: 5px; height: 30px; border-top: 2px solid #374151;">
+                    <div style="position: absolute; left: 10%; top: 5px; font-size: 8pt;">10</div>
+                    <div style="position: absolute; left: 50%; top: 5px; font-size: 8pt;">50</div>
+                    <div style="position: absolute; left: 90%; top: 5px; font-size: 8pt;">100</div>
+                    <div style="position: absolute; left: 50%; top: 15px; font-size: 8pt; transform: translateX(-50%);">Usuarios</div>
+                </div>
+                
+                <!-- Leyenda -->
+                <div style="position: absolute; top: 10px; right: 10px; background: white; border: 1px solid #d1d5db; padding: 8px; border-radius: 4px; font-size: 8pt;">
+                    <div><span style="color: #16a34a;">●</span> GET Masivo</div>
+                    <div><span style="color: #2563eb;">●</span> POST Masivo</div>
+                    <div><span style="color: #dc2626;">●</span> Combinado</div>
+                </div>
+            </div>
+            <p style="font-size: 9pt; margin: 15px; color: #374151;"><strong>Análisis:</strong> GET Masivo muestra latencias consistentemente bajas (60-80ms), POST Masivo mantiene estabilidad perfecta (~195ms), Combinado presenta optimización decreciente.</p>
+        </div>
+
+        <div class="chart-container">
+            <h3 style="text-align: center; padding: 15px; margin: 0; background: #f0fdf4; color: #15803d;">Gráfica 2: Throughput vs Usuarios Concurrentes</h3>
+            <div style="position: relative; width: 100%; height: 250px; padding: 20px;">
+                <!-- Eje Y -->
+                <div style="position: absolute; left: 5px; top: 10px; bottom: 40px; width: 40px; border-right: 2px solid #374151;">
+                    <div style="position: absolute; top: 0; right: 5px; font-size: 8pt;">400</div>
+                    <div style="position: absolute; top: 20%; right: 5px; font-size: 8pt;">320</div>
+                    <div style="position: absolute; top: 40%; right: 5px; font-size: 8pt;">240</div>
+                    <div style="position: absolute; top: 60%; right: 5px; font-size: 8pt;">160</div>
+                    <div style="position: absolute; top: 80%; right: 5px; font-size: 8pt;">80</div>
+                    <div style="position: absolute; bottom: 0; right: 5px; font-size: 8pt;">0</div>
+                </div>
+                
+                <!-- Área del gráfico -->
+                <div style="position: absolute; left: 50px; top: 10px; right: 80px; bottom: 40px; border: 1px solid #ccc; display: flex; align-items: end; justify-content: space-around; padding: 5px;">
+                    <!-- 10 usuarios -->
+                    <div style="display: flex; align-items: end; gap: 2px; height: 100%;">
+                        <div style="width: 12px; background: #16a34a; height: 21%;"></div> <!-- GET: 42 -->
+                        <div style="width: 12px; background: #2563eb; height: 13%;"></div> <!-- POST: 26 -->
+                        <div style="width: 12px; background: #dc2626; height: 15%;"></div> <!-- Comb: 30 -->
+                    </div>
+                    
+                    <!-- 50 usuarios -->
+                    <div style="display: flex; align-items: end; gap: 2px; height: 100%;">
+                        <div style="width: 12px; background: #16a34a; height: 56%;"></div> <!-- GET: 225 -->
+                        <div style="width: 12px; background: #2563eb; height: 31%;"></div> <!-- POST: 125 -->
+                        <div style="width: 12px; background: #dc2626; height: 38%;"></div> <!-- Comb: 153 -->
+                    </div>
+                    
+                    <!-- 100 usuarios -->
+                    <div style="display: flex; align-items: end; gap: 2px; height: 100%;">
+                        <div style="width: 12px; background: #16a34a; height: 100%;"></div> <!-- GET: 404 -->
+                        <div style="width: 12px; background: #2563eb; height: 62%;"></div> <!-- POST: 250 -->
+                        <div style="width: 12px; background: #dc2626; height: 77%;"></div> <!-- Comb: 310 -->
+                    </div>
+                </div>
+                
+                <!-- Eje X -->
+                <div style="position: absolute; left: 50px; right: 80px; bottom: 5px; height: 30px; border-top: 2px solid #374151;">
+                    <div style="position: absolute; left: 15%; top: 5px; font-size: 8pt;">10</div>
+                    <div style="position: absolute; left: 50%; top: 5px; font-size: 8pt;">50</div>
+                    <div style="position: absolute; left: 85%; top: 5px; font-size: 8pt;">100</div>
+                    <div style="position: absolute; left: 50%; top: 15px; font-size: 8pt; transform: translateX(-50%);">Usuarios</div>
+                </div>
+                
+                <!-- Leyenda -->
+                <div style="position: absolute; top: 10px; right: 10px; background: white; border: 1px solid #d1d5db; padding: 8px; border-radius: 4px; font-size: 8pt;">
+                    <div><span style="color: #16a34a;">■</span> GET Masivo</div>
+                    <div><span style="color: #2563eb;">■</span> POST Masivo</div>
+                    <div><span style="color: #dc2626;">■</span> Combinado</div>
+                </div>
+            </div>
+            <p style="font-size: 9pt; margin: 15px; color: #374151;"><strong>Análisis:</strong> GET Masivo muestra escalamiento excelente y lineal (42→225→404 req/s), POST y Combinado presentan crecimiento predecible con GET masivo alcanzando el máximo throughput.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🔍 Análisis Detallado por Métrica</h2>
+
+        <div class="metrics-grid">
+            <div class="metric-box">
+                <h4>⏱️ Tiempo de Respuesta (Average)</h4>
+                <ul style="font-size: 9pt;">
+                    <li><strong>GET Masivo:</strong> Excelente consistencia (59-81ms)</li>
+                    <li><strong>POST Masivo:</strong> Estabilidad perfecta (~195ms)</li>
+                    <li><strong>Combinado:</strong> Optimización con carga (151→135ms)</li>
+                </ul>
+            </div>
+
+            <div class="metric-box">
+                <h4>📊 Percentiles (P90, P95, P99)</h4>
+                <ul style="font-size: 9pt;">
+                    <li><strong>GET:</strong> Distribución normal (P95: 134-259ms)</li>
+                    <li><strong>POST:</strong> Salto P90→P95 notable (234→328ms)</li>
+                    <li><strong>Combinado:</strong> Comportamiento predecible</li>
+                </ul>
+            </div>
+
+            <div class="metric-box">
+                <h4>🚀 Throughput (req/s)</h4>
+                <ul style="font-size: 9pt;">
+                    <li><strong>GET:</strong> Escalamiento lineal excelente (42→404)</li>
+                    <li><strong>POST:</strong> Crecimiento consistente (26→250)</li>
+                    <li><strong>Combinado:</strong> Balance óptimo (30→310)</li>
+                </ul>
+            </div>
+
+            <div class="metric-box">
+                <h4>⚠️ Tasa de Error</h4>
+                <ul style="font-size: 9pt;">
+                    <li><strong>GET:</strong> 0.00-0.01% (excelente estabilidad)</li>
+                    <li><strong>POST:</strong> 0.00-0.05% (incremento controlado)</li>
+                    <li><strong>Combinado:</strong> 0.00% perfecto en todos los niveles</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🛠️ Recomendaciones de Mejora</h2>
+
+        <div class="recommendations">
+            <h4>1. 📊 Optimizar Gestión de Percentiles Altos para GET Masivo</h4>
+            <p><strong>Justificación:</strong> Aunque GET masivo muestra excelente performance promedio (59-81ms), los percentiles P99 en 50 usuarios (256-273ms) indican una minoría de requests con latencia elevada.</p>
+            <ul>
+                <li>Monitoreo específico de percentiles P95/P99</li>
+                <li>Identificación de requests outliers</li>
+                <li>Optimización de queries más complejas</li>
+                <li>Implementación de circuit breakers para requests lentos</li>
+            </ul>
+        </div>
+
+        <div class="recommendations">
+            <h4>2. 🔗 Implementar Connection Pooling Avanzado</h4>
+            <p><strong>Justificación:</strong> El excelente escalamiento de GET masivo (42→225→404 req/s) demuestra capacidad del sistema, pero la variación en percentiles sugiere oportunidades de optimización.</p>
+            <ul>
+                <li>Connection pooling optimizado por endpoint</li>
+                <li>HTTP/2 o HTTP/3 para multiplexación</li>
+                <li>Keep-alive timeout balanceado según carga</li>
+                <li>Load balancing inteligente con health checks</li>
+            </ul>
+        </div>
+
+        <div class="recommendations">
+            <h4>3. 🚦 Implementar Rate Limiting Proactivo</h4>
+            <p><strong>Justificación:</strong> POST masivo muestra incremento progresivo de errores (0.00% → 0.05%). Un rate limiting inteligente permitirá mantener calidad de servicio bajo alta carga.</p>
+            <ul>
+                <li>Rate limiting adaptativo por endpoint</li>
+                <li>Queue management con backpressure</li>
+                <li>Throttling basado en percentiles P95</li>
+                <li>Graceful degradation con fallbacks</li>
+            </ul>
+        </div>
+
+        <div class="recommendations">
+            <h4>4. ⚖️ Optimizar Balance de Carga Entre Operaciones</h4>
+            <p><strong>Justificación:</strong> El escenario combinado (310 req/s) supera el throughput individual de POST, sugiriendo que la carga mixta optimiza el uso de recursos.</p>
+            <ul>
+                <li>Workload balancing inteligente GET/POST</li>
+                <li>Resource allocation dinámico</li>
+                <li>Caching estratégico para operaciones GET frecuentes</li>
+                <li>Batch processing optimizado para operaciones POST</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>🎯 Conclusiones y Decisiones</h2>
+
+        <div class="key-findings">
+            <h4>🏆 Ganadores por Categoría</h4>
+            <ul>
+                <li><strong>Máximo Throughput:</strong> GET Masivo (403.8 req/s con 100 usuarios)</li>
+                <li><strong>Máxima Estabilidad:</strong> GET+POST Combinado (0% errores, escalamiento lineal)</li>
+                <li><strong>Máxima Predictibilidad:</strong> GET Masivo (comportamiento consistente y lineal)</li>
+                <li><strong>Mejor Balance:</strong> GET+POST Combinado (buen throughput + estabilidad)</li>
+            </ul>
+        </div>
+
+        <div class="recommendations">
+            <h4>📋 Decisiones para Producción</h4>
+            <ul>
+                <li><strong>Para máximo rendimiento:</strong> Implementar GET masivo como estrategia principal</li>
+                <li><strong>Para cargas mixtas:</strong> Utilizar escenario combinado como baseline</li>
+                <li><strong>Para operaciones críticas:</strong> POST masivo ofrece máxima predictibilidad</li>
+                <li><strong>Monitorear:</strong> Percentiles P99 en todos los escenarios antes de escalar</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px; padding: 20px; border: 2px solid #2563eb; border-radius: 8px; background-color: #eff6ff;">
+            <h4 style="color: #1e40af; margin-bottom: 10px;">🎯 Recomendación Principal</h4>
+            <p style="font-size: 12pt; margin: 0;"><strong>Para un entorno de producción, el escenario GET masivo ofrece la máxima capacidad (403.8 req/s), mientras que el escenario combinado proporciona el mejor balance entre rendimiento, estabilidad y representatividad de patrones reales de uso. Ambos son excelentes opciones según los requerimientos específicos del sistema.</strong></p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>📋 Tabla Comparativa Final</h2>
+        
+        <table style="font-size: 10pt;">
+            <thead>
+                <tr class="scenario-header">
+                    <th>Métrica</th>
+                    <th>GET Masivo</th>
+                    <th>POST Masivo</th>
+                    <th>Combinado</th>
+                    <th>Ganador</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Throughput Máximo</strong></td>
+                    <td class="highlight-good">403.8 req/s</td>
+                    <td>249.6 req/s</td>
+                    <td>310.2 req/s</td>
+                    <td class="highlight-good">GET Masivo</td>
+                </tr>
+                <tr>
+                    <td><strong>Latencia Promedio</strong></td>
+                    <td class="highlight-good">59-81ms</td>
+                    <td>195ms</td>
+                    <td>95-135ms</td>
+                    <td class="highlight-good">GET Masivo</td>
+                </tr>
+                <tr>
+                    <td><strong>Estabilidad (Error %)</strong></td>
+                    <td>0.00-0.01%</td>
+                    <td>0.00-0.05%</td>
+                    <td class="highlight-good">0.00%</td>
+                    <td class="highlight-good">Combinado</td>
+                </tr>
+                <tr>
+                    <td><strong>Escalamiento</strong></td>
+                    <td class="highlight-good">Lineal perfecto</td>
+                    <td class="highlight-good">Lineal predecible</td>
+                    <td class="highlight-good">Lineal balanceado</td>
+                    <td class="highlight-good">Empate</td>
+                </tr>
+                <tr>
+                    <td><strong>Percentil P95 (100u)</strong></td>
+                    <td>245-259ms</td>
+                    <td>328ms</td>
+                    <td class="highlight-good">251-332ms</td>
+                    <td class="highlight-good">GET Masivo</td>
+                </tr>
+                <tr>
+                    <td><strong>Casos de Uso</strong></td>
+                    <td>Lectura intensiva</td>
+                    <td>Escritura intensiva</td>
+                    <td class="highlight-good">Uso mixto real</td>
+                    <td class="highlight-good">Combinado</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Agregar fecha actual
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('es-ES');
+    </script>
+</body>
+</html>
