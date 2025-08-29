@@ -85,13 +85,20 @@ git clone https://github.com/LilianaCedeno/Analisis-Jmeter.git
 cd Analisis-Jmeter
 Abrir el proyecto en tu IDE (IntelliJ/VSCode).
 Ejecutar los scripts de JMeter (.jmx) desde JMeter.
-
+```
 ---
 
-## 👥 Equipo
+## 📸 Reportes y Evidencias  
+  Los reportes generados permiten visualizar los resultados con detalles completos y evidencia visual.
 
-| Nombre           | GitHub           |
-|-----------------|-----------------|
-| Lili Cedeño      | @LilianaCedeno  |
-| Samuel Millelche | @Millelche      |
-| Claudio Carrasco | @claudio-hcn    |
+## 👥 Autores
+
+|       Nombre     | GitHub                 |
+|:---------------:|:---------------------: |
+| Samuel Millelche| [@Millelche](https://github.com/Millelche) |
+| Claudio Carrasco| [@claudio-hcn](https://github.com/claudio-hcn) |
+| Lili Cedeño     | [@LilianaCedeno](https://github.com/LilianaCedeno) |
+
+## 📄 Licencia  
+
+Este proyecto está bajo la Licencia MIT. Consulta el archivo LICENSE para más información.
